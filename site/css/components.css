@@ -716,3 +716,41 @@ input:focus-visible {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Thin dark scrollbars & crisp Quickstart code boxes */
+.code-box pre,
+.wb-editor pre {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.28) transparent;
+}
+.code-box pre::-webkit-scrollbar,
+.wb-editor pre::-webkit-scrollbar {
+  height: 5px;
+  width: 5px;
+}
+.code-box pre::-webkit-scrollbar-track,
+.wb-editor pre::-webkit-scrollbar-track {
+  background: transparent;
+}
+.code-box pre::-webkit-scrollbar-thumb,
+.wb-editor pre::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.28);
+  border-radius: 999px;
+}
+.code-box pre::-webkit-scrollbar-thumb:hover,
+.wb-editor pre::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.48);
+}
+.step-card .code-box pre {
+  padding: 11px 0;
+}
+.step-card .code-box pre code {
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+.step-card .code-line .ln {
+  width: 28px;
+  padding-right: 10px;
+  font-size: 11px;
+}
