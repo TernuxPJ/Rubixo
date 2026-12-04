@@ -13,7 +13,7 @@ with open('README.md', encoding='UTF-8') as f:
 
 setup(
     name='rubixo',
-    version='1.2.0',
+    version='1.3.0',
     author='Muvixo',
     author_email='hyeaerserver@gmail.com',
     description='Rubixo — Fast, modern asynchronous Rubika API framework in Python for accounts, bots, and Rubino',

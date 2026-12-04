@@ -78,7 +78,7 @@ class CheckoutStates(StatesGroup):
 def test_exports_cli_and_links():
     from rubixo.__main__ import scaffold_project
     from rubixo.bot import filters as bot_filters
-    assert rubixo.__version__ == "1.2.0"
+    assert rubixo.__version__ == "1.3.0"
     assert bot_filters.command is bot_filters.commands
     assert CHANNEL_LINK_PATTERN.match("https://rubika.ir/joinc/AbC123")
     assert not CHANNEL_LINK_PATTERN.match("https://rubika.ir/joing/AbC123")
@@ -198,7 +198,7 @@ async def _test_router_ask_and_testing_kit():
     m.record_request("sendMessage", 12.5, ok=True)
     snap = health_snapshot(bot, extra={"version": rubixo.__version__})
     assert snap["status"] == "ok"
-    assert snap["version"] == "1.2.0"
+    assert snap["version"] == "1.3.0"
 
     # Test webhook secret verification
     bot.set_webhook_secret("top-secret-key")
@@ -234,7 +234,7 @@ async def _test_router_ask_and_testing_kit():
 def test_demobots_compile():
     demo_dir = Path("demobot")
     scripts = sorted(demo_dir.glob("*.py"))
-    assert len(scripts) == 7, f"Expected 7 demo bots, got {len(scripts)}"
+    assert len(scripts) == 10, f"Expected 10 demo bots, got {len(scripts)}"
     for script in scripts:
         py_compile.compile(str(script), doraise=True)
 

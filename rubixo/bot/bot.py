@@ -4,6 +4,7 @@ from enum import Enum
 import asyncio
 import dataclasses
 import hashlib
+import hmac
 import inspect
 import mimetypes
 from pathlib import Path
@@ -1560,23 +1561,44 @@ class BotClient:
     async def download_file(
         self,
         file_id: str,
-        destination: Union[str, Path],
+        destination: Optional[Union[str, Path]] = None,
         *,
+        save_as: Optional[Union[str, Path]] = None,
         resume: bool = True,
+        as_bytes: bool = False,
         chunk_size: int = 65536,
         progress: Optional[Callable[[int, Optional[int]], Any]] = None,
-    ) -> Path:
-        """Download a Bot API file reusing the pooled HTTP session with optional byte-range resume."""
+        timeout: Optional[Union[int, float]] = None,
+    ) -> Union[Path, bytes]:
+        """Download a Bot API file reusing the pooled HTTP session with optional byte-range resume or in-memory bytes."""
         await self._ensure_session()
         download_url = await self.get_file(file_id)
-        dest = Path(destination)
+        req_timeout = aiohttp.ClientTimeout(total=timeout) if timeout is not None else None
+
+        if as_bytes:
+            buf = bytearray()
+            async with self.session.get(download_url, timeout=req_timeout) as resp:
+                resp.raise_for_status()
+                total = resp.content_length
+                async for chunk in resp.content.iter_chunked(chunk_size):
+                    buf.extend(chunk)
+                    if progress is not None:
+                        res = progress(len(buf), total)
+                        if asyncio.iscoroutine(res):
+                            await res
+            return bytes(buf)
+
+        target = destination if destination is not None else save_as
+        if target is None:
+            raise ValueError("download_file() requires `destination` (or `save_as`) unless `as_bytes=True`")
+        dest = Path(target)
         dest.parent.mkdir(parents=True, exist_ok=True)
         existing = dest.stat().st_size if (resume and dest.exists()) else 0
         headers: Dict[str, str] = {}
         if existing > 0:
             headers["Range"] = f"bytes={existing}-"
 
-        async with self.session.get(download_url, headers=headers) as resp:
+        async with self.session.get(download_url, headers=headers, timeout=req_timeout) as resp:
             if resp.status == 416:
                 return dest
             resp.raise_for_status()
@@ -1623,7 +1645,7 @@ class BotClient:
         headers = getattr(request, "headers", {}) or {}
         query = getattr(request, "query", {}) or {}
         provided = headers.get("X-Rubika-Secret") or query.get("secret")
-        return bool(provided and provided == self._webhook_secret)
+        return bool(provided and hmac.compare_digest(str(provided), str(self._webhook_secret)))
 
     def health(self, extra: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """Return a JSON-serializable health and metrics snapshot."""

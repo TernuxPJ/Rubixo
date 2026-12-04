@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Examples & Demo Bots — Rubixo v1.0</title>
-  <meta name="description" content="Six runnable production demo bots for Rubixo v1.0: Group Manager, FSM Shop, Support Ask/Poll, Resumable Downloader, Rubika Userbot & Scheduler, and Webhook.">
+  <title>Examples & Demo Bots — Rubixo v1.3</title>
+  <meta name="description" content="Six runnable production demo bots for Rubixo v1.3: Group Manager, FSM Shop, Support Ask/Poll, Resumable Downloader, Rubika Userbot & Scheduler, and Webhook.">
   <link rel="icon" href="../favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="../assets/icon-192.png">
@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../css/components.css">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <div class="scroll-progress" aria-hidden="true"></div>
 
   <div class="nav-wrap">
@@ -27,7 +28,7 @@
       <a class="brand" href="../">
         <img src="../assets/icon-128.png" alt="Rubixo icon">
         <span>Rubixo</span>
-        <span class="brand-tag">v1.0</span>
+        <span class="brand-tag">v1.3</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
         <a href="../">Overview</a>
@@ -50,7 +51,7 @@
     </nav>
   </div>
 
-  <main>
+  <main id="main-content">
 
   <section class="page-head">
     <div class="container">
@@ -202,7 +203,7 @@ app.router.add_get("/metrics", lambda r: web.json_response(bot.metrics.snapshot(
     <div class="container footer-inner">
       <div class="brand">
         <img src="../assets/icon-128.png" alt="Rubixo">
-        <span>Rubixo v1.0</span>
+        <span>Rubixo v1.3</span>
       </div>
       <div class="footer-links">
         <a href="../">Overview</a>

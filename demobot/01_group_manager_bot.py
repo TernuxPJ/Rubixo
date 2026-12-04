@@ -1,10 +1,11 @@
 """Rubixo Demo Bot 01 — Full-Featured Group Manager & Anti-Link Bot.
 
 Demonstrates:
-- Modular nested Router (`admin_router`, `moderation_router`)
+- Modular nested Router (`admin_router`, `mod_router`) with `@router.command(...)`
+- Inline button callbacks (`filters.button(...)`)
 - Global `@bot.on_error()` exception handler
 - Anti-link moderation using `rubixo.utils.is_rubika_link`
-- Group commands: `/rules`, `/pin`, `/ban`, `/unban`, `/stats`
+- Group commands: `/start`, `/rules`, `/pin`, `/ban`, `/unban`, `/stats`
 """
 import os
 import re
@@ -31,7 +32,7 @@ async def handle_errors(client: BotClient, update, exc: Exception):
     print(f"[ERROR] chat={getattr(update, 'chat_id', '?')}: {exc!r}")
 
 
-@admin_router.on_update(filters.command("start"))
+@admin_router.command("start")
 async def on_start(client: BotClient, update):
     kb = (
         Keyboard()
@@ -52,12 +53,13 @@ async def on_start(client: BotClient, update):
     )
 
 
-@admin_router.on_update(filters.command("rules"))
+@admin_router.on_update(filters.button("btn_rules"))
+@admin_router.command("rules")
 async def on_rules(client: BotClient, update):
     await update.reply(RULES_TEXT)
 
 
-@admin_router.on_update(filters.command("pin"))
+@admin_router.command("pin")
 async def on_pin(client: BotClient, update):
     reply_id = getattr(update.new_message, "reply_to_message_id", None)
     if not reply_id:
@@ -67,9 +69,9 @@ async def on_pin(client: BotClient, update):
     await update.reply("Message pinned.")
 
 
-@admin_router.on_update(filters.command("ban"))
+@admin_router.command("ban")
 async def on_ban(client: BotClient, update):
-    parts = (update.new_message.text or "").split()
+    parts = (getattr(update.new_message, "text", None) or "").split()
     if len(parts) < 2:
         await update.reply("Usage: `/ban <user_id>`")
         return
@@ -77,9 +79,9 @@ async def on_ban(client: BotClient, update):
     await update.reply(f"User `{parts[1]}` has been banned.")
 
 
-@admin_router.on_update(filters.command("unban"))
+@admin_router.command("unban")
 async def on_unban(client: BotClient, update):
-    parts = (update.new_message.text or "").split()
+    parts = (getattr(update.new_message, "text", None) or "").split()
     if len(parts) < 2:
         await update.reply("Usage: `/unban <user_id>`")
         return
@@ -87,7 +89,8 @@ async def on_unban(client: BotClient, update):
     await update.reply(f"User `{parts[1]}` has been unbanned.")
 
 
-@admin_router.on_update(filters.command("stats"))
+@admin_router.on_update(filters.button("btn_stats"))
+@admin_router.command("stats")
 async def on_stats(client: BotClient, update):
     snap = client.metrics.snapshot()
     await update.reply(
@@ -97,9 +100,14 @@ async def on_stats(client: BotClient, update):
 
 @mod_router.on_update(filters.text)
 async def anti_link_guard(client: BotClient, update):
-    text = update.new_message.text or ""
+    msg = getattr(update, "new_message", None)
+    if msg is None:
+        return
+    text = (msg.text or "").strip()
+    if not text or text.startswith("/"):
+        return
     if is_rubika_link(text) or URL_RE.search(text):
-        await client.delete_message(update.chat_id, update.new_message.message_id)
+        await client.delete_message(update.chat_id, msg.message_id)
         await client.send_message(
             chat_id=update.chat_id,
             text="Links are not allowed in this group.",

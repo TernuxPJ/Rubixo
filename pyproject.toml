@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rubixo"
+version = "1.3.0"
+description = "Rubixo — Fast, modern asynchronous Rubika API framework in Python for accounts, bots, and Rubino"
+readme = "README.md"
+license = {text = "LGPL-3.0-or-later"}
+requires-python = ">=3.8"
+authors = [{name = "Muvixo", email = "hyeaerserver@gmail.com"}]
+keywords = ["rubixo", "rubika", "bot", "asyncio", "python", "rubino", "fsm"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Framework :: AsyncIO",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: GNU Lesser General Public License v3 (LGPLv3)",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Communications :: Chat",
+    "Topic :: Internet",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+dependencies = [
+    "aiohttp>=3.8",
+    "pycryptodome>=3.18",
+    "aiofiles>=23.1",
+    "markdownify>=0.11",
+    "mutagen>=1.46",
+]
+
+[project.optional-dependencies]
+cv = ["opencv-python"]
+movie = ["numpy", "moviepy", "pillow"]
+pil = ["pillow"]
+rtc = ["aiortc"]
+dev = ["pytest>=7.0", "pytest-asyncio>=0.21", "ruff>=0.4"]
+
+[project.urls]
+Homepage = "https://ternuxpj.github.io/Rubixo/"
+Repository = "https://github.com/TernuxPJ/Rubixo"
+Documentation = "https://ternuxpj.github.io/Rubixo/docs/"
+Issues = "https://github.com/TernuxPJ/Rubixo/issues"
+
+[project.scripts]
+rubixo = "rubixo.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["rubixo*"]
+
+[tool.setuptools.package-data]
+rubixo = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -14,6 +14,22 @@ ADMIN_CHAT_ID = os.environ.get("RUBIXO_ADMIN_CHAT_ID", "")
 bot = BotClient(token=TOKEN)
 
 
+@bot.on_error()
+async def on_error(client: BotClient, update, exc: Exception):
+    print(f"[SUPPORT BOT ERROR] chat={getattr(update, 'chat_id', '?')}: {exc!r}")
+
+
+@bot.on_update(filters.command("start"))
+async def on_start(client: BotClient, update):
+    await (
+        MessageBuilder()
+        .bold("Rubixo Support Desk")
+        .line()
+        .text("Send /ticket to open a support ticket, or /poll to create a quick feedback poll.")
+        .send(client, update.chat_id)
+    )
+
+
 @bot.on_update(filters.command("ticket"))
 async def open_ticket(client: BotClient, update):
     chat_id = update.chat_id
@@ -24,8 +40,8 @@ async def open_ticket(client: BotClient, update):
         await client.send_message(chat_id=chat_id, text="Ticket timed out. Send /ticket to try again.")
         return
 
-    name = name_upd.new_message.text or "Anonymous"
-    issue = subject_upd.new_message.text or "-"
+    name = getattr(getattr(name_upd, "new_message", None), "text", None) or "Anonymous"
+    issue = getattr(getattr(subject_upd, "new_message", None), "text", None) or "-"
 
     summary = (
         MessageBuilder()

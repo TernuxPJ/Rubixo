@@ -19,7 +19,7 @@ from .health import health_snapshot
 from .plugins import Plugin, PluginManager, PluginMeta
 
 __author__ = 'Muvixo'
-__version__ = '1.2.0'
+__version__ = '1.3.0'
 __license__ = 'GNU Lesser General Public License v3 (LGPLv3)'
 __welcome__ = (
     f'Welcome to Rubixo (version {__version__})\n'

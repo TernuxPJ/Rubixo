@@ -12,49 +12,80 @@
     if (!toastEl) {
       toastEl = document.createElement('div');
       toastEl.className = 'vx-toast';
+      toastEl.setAttribute('role', 'status');
+      toastEl.setAttribute('aria-live', 'polite');
       document.body.appendChild(toastEl);
     }
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2000);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
   };
 
-  // Scroll progress bar
+  // Scroll progress bar & Back-to-Top button
   const bar = document.querySelector('.scroll-progress');
-  if (bar) {
-    let ticking = false;
-    const update = () => {
+  const topBtn = document.createElement('button');
+  topBtn.type = 'button';
+  topBtn.className = 'back-to-top';
+  topBtn.setAttribute('aria-label', 'Back to top');
+  topBtn.textContent = '↑';
+  topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  document.body.appendChild(topBtn);
+
+  let ticking = false;
+  const updateScrollUI = () => {
+    if (bar) {
       const h = document.documentElement.scrollHeight - window.innerHeight;
       const ratio = h > 0 ? Math.min(1, Math.max(0, window.scrollY / h)) : 0;
       bar.style.transform = `scaleX(${ratio})`;
-      ticking = false;
-    };
-    window.addEventListener('scroll', () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(update);
-      }
-    }, { passive: true });
-    update();
-  }
+    }
+    topBtn.classList.toggle('show', window.scrollY > 420);
+    ticking = false;
+  };
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(updateScrollUI);
+    }
+  }, { passive: true });
+  updateScrollUI();
 
-  // Mobile Menu Drawer
+  // Mobile Menu Drawer (toggle, Escape, outside click, link click)
   const menuBtn = document.querySelector('.menu-toggle');
   const drawer = document.querySelector('.mobile-drawer');
   if (menuBtn && drawer) {
-    menuBtn.addEventListener('click', () => {
+    const closeDrawer = () => {
+      drawer.classList.remove('open');
+      menuBtn.setAttribute('aria-expanded', 'false');
+    };
+    menuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
       const open = drawer.classList.toggle('open');
       menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
+    drawer.addEventListener('click', (e) => {
+      if (e.target.closest('a')) closeDrawer();
+    });
+    document.addEventListener('click', (e) => {
+      if (drawer.classList.contains('open') && !drawer.contains(e.target) && !menuBtn.contains(e.target)) {
+        closeDrawer();
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && drawer.classList.contains('open')) {
+        closeDrawer();
+        menuBtn.focus();
+      }
+    });
   }
 
-  // Pure Fade-In / Fade-Out on viewport intersection (zero movement)
+  // Viewport reveal (respects prefers-reduced-motion)
   const reveals = document.querySelectorAll('.reveal');
-  if ('IntersectionObserver' in window && reveals.length) {
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reducedMotion && 'IntersectionObserver' in window && reveals.length) {
     const io = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
-        entry.target.classList.toggle('in', entry.isIntersecting);
+        if (entry.isIntersecting) entry.target.classList.add('in');
       });
     }, { threshold: 0.05 });
     reveals.forEach((el) => io.observe(el));
@@ -62,23 +93,67 @@
     reveals.forEach((el) => el.classList.add('in'));
   }
 
-  // Copy buttons
+  // Copy buttons with non-HTTPS fallback + visual feedback
+  async function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+  }
+
   document.addEventListener('click', async (e) => {
     const btn = e.target.closest('[data-copy]');
     if (!btn) return;
     let text = btn.getAttribute('data-copy');
     if (!text) {
       const box = btn.closest('.code-box, .ex-card, .mod-card');
-      const codeEl = box?.querySelector('pre code');
-      text = codeEl?.dataset.raw || codeEl?.textContent || '';
+      const codeEl = box && box.querySelector('pre code');
+      text = (codeEl && (codeEl.dataset.raw || codeEl.textContent)) || '';
     }
     if (!text) return;
     try {
-      await navigator.clipboard.writeText(text);
+      await copyText(text);
+      const label = btn.querySelector('span');
+      if (label && !btn.dataset.origLabel) btn.dataset.origLabel = label.textContent;
+      if (label) {
+        label.textContent = 'Copied!';
+        setTimeout(() => {
+          if (btn.dataset.origLabel) label.textContent = btn.dataset.origLabel;
+        }, 1500);
+      }
       window.vxToast('Copied to clipboard');
     } catch {
       window.vxToast('Copy failed');
     }
+  });
+
+  // Live search filter on Modules / Examples pages
+  document.querySelectorAll('[data-filter-input]').forEach((input) => {
+    const selector = input.getAttribute('data-filter-input');
+    const items = Array.from(document.querySelectorAll(selector));
+    const countEl = input.parentElement && input.parentElement.querySelector('[data-filter-count]');
+    const updateFilter = () => {
+      const q = (input.value || '').trim().toLowerCase();
+      let shown = 0;
+      items.forEach((el) => {
+        const match = !q || el.textContent.toLowerCase().includes(q);
+        el.style.display = match ? '' : 'none';
+        if (match) shown += 1;
+      });
+      if (countEl) {
+        countEl.textContent = q ? `${shown} / ${items.length} shown` : `${items.length} total`;
+      }
+    };
+    input.addEventListener('input', updateFilter);
+    updateFilter();
   });
 
   // Docs pill active state on scroll

@@ -1,8 +1,10 @@
 """Modular nested Router for Rubixo BotClient."""
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from typing import Any, Callable, List, Optional, Tuple
+from dataclasses import dataclass
+from typing import Any, Callable, List, Set, Tuple
+
+from . import filters as bot_filters
 
 
 @dataclass
@@ -17,7 +19,7 @@ class Router:
     Example:
         admin = Router("admin")
 
-        @admin.on_update(filters.command("ban"))
+        @admin.command("ban")
         async def ban_user(bot, update):
             ...
 
@@ -37,6 +39,12 @@ class Router:
             return func
         return decorator
 
+    def command(self, *names: str) -> Callable:
+        """Shorthand decorator for ``@router.on_update(filters.command(*names))``."""
+        if not names:
+            raise ValueError("Router.command() requires at least one command name")
+        return self.on_update(bot_filters.command(*names))
+
     def middleware(self) -> Callable:
         def decorator(func: Callable) -> Callable:
             self._middlewares.append(func)
@@ -49,10 +57,19 @@ class Router:
             return func
         return decorator
 
+    def _contains(self, target: "Router", visited: Set[int]) -> bool:
+        if id(self) in visited:
+            return False
+        visited.add(id(self))
+        if self is target:
+            return True
+        return any(child._contains(target, visited) for child in self._children)
+
     def include_router(self, child: "Router") -> "Router":
-        if child is self:
-            raise ValueError("Cannot include a router into itself")
-        self._children.append(child)
+        if child is self or child._contains(self, set()):
+            raise ValueError("Circular router inclusion detected")
+        if child not in self._children:
+            self._children.append(child)
         return self
 
     def iter_routes(self) -> List[_RouteEntry]:
