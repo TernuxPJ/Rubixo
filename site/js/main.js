@@ -177,17 +177,23 @@
   const demoCountEls = document.querySelectorAll('[data-gh-demo-count]');
   const starCountEls = document.querySelectorAll('[data-gh-stars]');
   if (demoCountEls.length || starCountEls.length) {
-    const CACHE_KEY = 'rubixo_gh_live_v1';
+    const CACHE_KEY = 'rubixo_gh_live_v2';
+    const fmtCount = (n) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, '')}k` : String(n));
     const applyLive = (data) => {
       if (data && typeof data.demos === 'number' && data.demos > 0) {
         demoCountEls.forEach((el) => {
-          el.textContent = `${data.demos} Demos`;
+          el.textContent = `${data.demos} Demo Bots`;
         });
       }
-      if (data && typeof data.stars === 'number') {
+      if (data && typeof data.stars === 'number' && data.stars > 0) {
         starCountEls.forEach((el) => {
-          el.textContent = `★ ${data.stars}`;
+          el.textContent = `★ ${fmtCount(data.stars)}`;
           el.style.display = '';
+        });
+      } else {
+        starCountEls.forEach((el) => {
+          el.textContent = '';
+          el.style.display = 'none';
         });
       }
     };
