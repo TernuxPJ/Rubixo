@@ -172,4 +172,44 @@
     }, { rootMargin: '-18% 0px -65% 0px' });
     sections.forEach((s) => spy.observe(s));
   }
+
+  // Live GitHub count for demos/ (.py files) & repo stars (cached 10 min in sessionStorage)
+  const demoCountEls = document.querySelectorAll('[data-gh-demo-count]');
+  const starCountEls = document.querySelectorAll('[data-gh-stars]');
+  if (demoCountEls.length || starCountEls.length) {
+    const CACHE_KEY = 'rubixo_gh_live_v1';
+    const applyLive = (data) => {
+      if (data && typeof data.demos === 'number' && data.demos > 0) {
+        demoCountEls.forEach((el) => {
+          el.textContent = `${data.demos} Demos`;
+        });
+      }
+      if (data && typeof data.stars === 'number') {
+        starCountEls.forEach((el) => {
+          el.textContent = `★ ${data.stars}`;
+          el.style.display = '';
+        });
+      }
+    };
+    try {
+      const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
+      if (cached && (Date.now() - cached.ts) < 600000) {
+        applyLive(cached);
+      } else {
+        Promise.all([
+          fetch('https://api.github.com/repos/TernuxPJ/Rubixo/contents/demos').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+          fetch('https://api.github.com/repos/TernuxPJ/Rubixo').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        ]).then(([contents, repoInfo]) => {
+          const demoFiles = Array.isArray(contents)
+            ? contents.filter((item) => item && item.type === 'file' && typeof item.name === 'string' && item.name.endsWith('.py')).length
+            : null;
+          const stars = repoInfo && typeof repoInfo.stargazers_count === 'number' ? repoInfo.stargazers_count : null;
+          const payload = { demos: demoFiles, stars, ts: Date.now() };
+          try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(payload)); } catch {}
+          applyLive(payload);
+        });
+      }
+    } catch {}
+  }
+
 })();

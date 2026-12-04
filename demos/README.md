@@ -18,8 +18,8 @@ Ten complete, production-ready demo bots covering every major capability of **Ru
 ## Run Any Demo Bot
 ```bash
 export RUBIXO_BOT_TOKEN="YOUR_BOT_TOKEN"
-python demobot/01_group_manager_bot.py
+python demos/01_group_manager_bot.py
 
 # Or run the offline testing demo right now with zero token:
-python demobot/10_offline_testing_demo.py
+python demos/10_offline_testing_demo.py
 ```

@@ -232,7 +232,7 @@ async def _test_router_ask_and_testing_kit():
 
 
 def test_demobots_compile():
-    demo_dir = Path("demobot")
+    demo_dir = Path("demos")
     scripts = sorted(demo_dir.glob("*.py"))
     assert len(scripts) == 10, f"Expected 10 demo bots, got {len(scripts)}"
     for script in scripts:

@@ -3,7 +3,7 @@
 (() => {
   const SNIPPETS = {
     'bot_fsm.py': {
-      title: 'demobot/02_interactive_shop_fsm_bot.py',
+      title: 'demos/02_interactive_shop_fsm_bot.py',
       meta: 'Bot API v3 · SQLite FSM + 21-Button Keypads',
       code: `import os
 from rubixo.bot import BotClient, Keyboard, ButtonBuilder, MessageBuilder, filters
@@ -45,7 +45,7 @@ async def start_shop(client, update):
 bot.run()`,
     },
     'router_ask.py': {
-      title: 'demobot/03_support_ask_poll_bot.py',
+      title: 'demos/03_support_ask_poll_bot.py',
       meta: 'Nested Router · bot.ask() + on_error + Polls',
       code: `import asyncio
 import os
@@ -88,7 +88,7 @@ bot.include_router(support)
 bot.run()`,
     },
     'group_mod.py': {
-      title: 'demobot/01_group_manager_bot.py',
+      title: 'demos/01_group_manager_bot.py',
       meta: 'Group Manager · Anti-Link + Moderation',
       code: `import os
 import re
@@ -128,7 +128,7 @@ bot.include_router(mod)
 bot.run()`,
     },
     'scheduler.py': {
-      title: 'demobot/07_scheduler_broadcast_bot.py',
+      title: 'demos/07_scheduler_broadcast_bot.py',
       meta: 'Async Scheduler · Webhook Secret + FSM Filter',
       code: `import os
 from rubixo import Scheduler
@@ -171,7 +171,7 @@ async def confirm_broadcast(client, update):
 bot.run()`,
     },
     'downloader.py': {
-      title: 'demobot/04_media_downloader_bot.py',
+      title: 'demos/04_media_downloader_bot.py',
       meta: 'Pooled HTTP · Byte-Range Resumable Downloads',
       code: `import os
 from pathlib import Path
@@ -207,7 +207,7 @@ async def on_file(client, update):
 bot.run()`,
     },
     'userbot.py': {
-      title: 'demobot/05_rubika_userbot_and_rubino.py',
+      title: 'demos/05_rubika_userbot_and_rubino.py',
       meta: 'Rubika User Client · StringSession + Handlers',
       code: `import os
 from rubixo import Client, filters
@@ -223,7 +223,7 @@ async def userbot_commands(update: Update):
     text = (update.raw_text or "").strip()
 
     if text == ".ping":
-        await update.reply("**Pong!** Running Rubixo Userbot v1.0")
+        await update.reply("**Pong!** Running Rubixo Userbot v1.3")
     elif text == ".me":
         me = await client.get_me()
         await update.reply(f"Signed in as {me.user.first_name}")
@@ -283,6 +283,56 @@ async def test_bot_offline():
     assert bot.health()["status"] == "ok"
 
 asyncio.run(test_bot_offline())`,
+    },
+    'plugins_mw.py': {
+      title: 'demos/08_plugin_middleware_bot.py',
+      meta: 'Plugins · Middleware + TTLMemoryStorage',
+      code: `import os, time
+from rubixo.bot import BotClient, filters
+from rubixo.fsm import FSMContext, State, StatesGroup, TTLMemoryStorage
+from rubixo.plugins import Plugin, PluginMeta
+
+bot = BotClient(token=os.environ.get("RUBIXO_BOT_TOKEN", "YOUR_BOT_TOKEN"))
+ttl_storage = TTLMemoryStorage(ttl_seconds=300)
+
+class GreetingPlugin(Plugin):
+    meta = PluginMeta(name="greeting_plugin", version="1.0.0", description="Plugin demo")
+    def setup(self, client):
+        @client.on_update(filters.command("hello"))
+        async def on_hello(c, update):
+            await update.reply("Hello from GreetingPlugin!")
+
+@bot.middleware()
+async def timing_mw(client, update, call_next):
+    t0 = time.perf_counter()
+    try:
+        return await call_next(client, update)
+    finally:
+        print(f"[MW] {(time.perf_counter() - t0) * 1000:.2f} ms")
+
+GreetingPlugin(bot).setup(bot)
+bot.run()`,
+    },
+    'keypads_ui.py': {
+      title: 'demos/09_rich_formatting_and_keypads_bot.py',
+      meta: 'Rich MessageBuilder + All Rubika Keypads',
+      code: `import os
+from rubixo.bot import BotClient, Keyboard, ButtonBuilder, MessageBuilder, filters
+
+bot = BotClient(token=os.environ.get("RUBIXO_BOT_TOKEN", "YOUR_BOT_TOKEN"))
+
+@bot.on_update(filters.command("keypads"))
+async def show_keypads(client, update):
+    kb = (
+        Keyboard()
+        .row(ButtonBuilder.simple("ok", "Simple"), ButtonBuilder.link("docs", "Docs", "https://ternuxpj.github.io/Rubixo/"))
+        .row(ButtonBuilder.string_picker("opt", "Pick", ["Alpha", "Beta"]), ButtonBuilder.number_picker("qty", "Qty", 1, 100))
+        .row(ButtonBuilder.calendar("cal", "Date"), ButtonBuilder.location("loc", "Location"), ButtonBuilder.barcode("qr", "Scan QR"))
+        .build()
+    )
+    await MessageBuilder().bold("Full Rubika Keypad Showcase").line().text("Tap any widget below.").chat_keypad(kb).send(client, update.chat_id)
+
+bot.run()`,
     },
   };
 

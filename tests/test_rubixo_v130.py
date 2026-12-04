@@ -1,4 +1,4 @@
-"""Comprehensive offline unittest suite for Rubixo v1.3.0 upgrades and all 7 Demo Bots."""
+"""Comprehensive offline unittest suite for Rubixo v1.3.0 upgrades and all 10 Demos."""
 import asyncio
 import importlib.util
 import sys
@@ -111,7 +111,7 @@ class RubixoV130Test(unittest.TestCase):
         asyncio.run(_run())
 
     def test_all_demobots_import_and_sanitize_cleanly(self):
-        demobot_dir = Path(__file__).resolve().parent.parent / "demobot"
+        demobot_dir = Path(__file__).resolve().parent.parent / "demos"
         py_files = sorted(demobot_dir.glob("*.py"))
         self.assertEqual(len(py_files), 10)
         for f in py_files:

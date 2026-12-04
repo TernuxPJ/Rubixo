@@ -17,7 +17,7 @@
 <p align="center">
   <a href="https://ternuxpj.github.io/Rubixo/"><strong>Documentation Portal</strong></a> ·
   <a href="https://ternuxpj.github.io/Rubixo/examples/"><strong>Interactive Examples</strong></a> ·
-  <a href="demobot/"><strong>7 Demo Bots</strong></a>
+  <a href="demos/"><strong>10 Demos</strong></a>
 </p>
 
 ---

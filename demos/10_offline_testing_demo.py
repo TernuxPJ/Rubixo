@@ -1,7 +1,7 @@
 """Rubixo Demo Bot 10 — Zero-Token Offline Handler Testing with FakeBot.
 
 Run directly with zero network or bot token:
-    python demobot/10_offline_testing_demo.py
+    python demos/10_offline_testing_demo.py
 """
 import asyncio
 import tempfile

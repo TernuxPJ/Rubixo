@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Examples & Demo Bots — Rubixo v1.3</title>
+  <title>Examples & Demos — Rubixo v1.3</title>
   <meta name="description" content="Six runnable production demo bots for Rubixo v1.3: Group Manager, FSM Shop, Support Ask/Poll, Resumable Downloader, Rubika Userbot & Scheduler, and Webhook.">
   <link rel="icon" href="../favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png">
@@ -55,9 +55,9 @@
 
   <section class="page-head">
     <div class="container">
-      <div class="section-kicker">Demo Bots &amp; Cookbook</div>
-      <h1>7 Production Demo Bots</h1>
-      <p>Every snippet below mirrors the full runnable bots inside the repository's <code>demobot/</code> directory.</p>
+      <div class="section-kicker">Demos &amp; Cookbook</div>
+      <h1>7 Production Demos</h1>
+      <p>Every snippet below mirrors the full runnable bots inside the repository's <code>demos/</code> directory.</p>
     </div>
   </section>
 
@@ -76,7 +76,7 @@
     <div class="examples-grid">
       <article class="ex-card reveal" data-cat="bot" data-searchable="group manager anti link router ban pin rules">
         <div class="ex-head">
-          <span class="lang-pill">demobot/01</span>
+          <span class="lang-pill">demos/01</span>
           <h3>Group Manager &amp; Anti-Link</h3>
           <p>Nested <code>Router</code>, global <code>on_error</code>, anti-link guard, <code>/ban</code> &amp; <code>/pin</code>.</p>
         </div>
@@ -100,7 +100,7 @@ bot.run()</code></pre>
 
       <article class="ex-card reveal" data-cat="fsm" data-searchable="shop store fsm sqlite keyboard picker calendar">
         <div class="ex-head">
-          <span class="lang-pill">demobot/02</span>
+          <span class="lang-pill">demos/02</span>
           <h3>Interactive Shop + SQLite FSM</h3>
           <p>Multi-step checkout using <code>FSMContext</code> and <code>ButtonBuilder</code> pickers.</p>
         </div>
@@ -124,7 +124,7 @@ kb = Keyboard().row(
 
       <article class="ex-card reveal" data-cat="bot" data-searchable="support ticket ask conversation poll messagebuilder">
         <div class="ex-head">
-          <span class="lang-pill">demobot/03</span>
+          <span class="lang-pill">demos/03</span>
           <h3>Support Ticket &amp; Poll Bot</h3>
           <p>One-line <code>bot.ask()</code> prompts, <code>MessageBuilder</code>, and native polls.</p>
         </div>
@@ -140,7 +140,7 @@ async def open_ticket(client, update):
 
       <article class="ex-card reveal" data-cat="ops" data-searchable="media file downloader resume progress">
         <div class="ex-head">
-          <span class="lang-pill">demobot/04</span>
+          <span class="lang-pill">demos/04</span>
           <h3>Resumable Media Downloader</h3>
           <p>Pooled HTTP <code>download_file(resume=True)</code> with progress callbacks.</p>
         </div>
@@ -156,7 +156,7 @@ async def on_file(client, update):
 
       <article class="ex-card reveal" data-cat="rubino" data-searchable="rubika userbot rubino stringsession profile">
         <div class="ex-head">
-          <span class="lang-pill">demobot/05</span>
+          <span class="lang-pill">demos/05</span>
           <h3>Rubika Userbot &amp; Rubino</h3>
           <p>Run userbot commands and Rubino queries with portable <code>StringSession</code>.</p>
         </div>
@@ -178,7 +178,7 @@ client.run()</code></pre>
 
       <article class="ex-card reveal" data-cat="ops" data-searchable="webhook aiohttp health metrics production">
         <div class="ex-head">
-          <span class="lang-pill">demobot/06</span>
+          <span class="lang-pill">demos/06</span>
           <h3>Webhook + /health &amp; /metrics</h3>
           <p>Production <code>aiohttp</code> webhook server with built-in JSON observability.</p>
         </div>
@@ -210,7 +210,7 @@ app.router.add_get("/metrics", lambda r: web.json_response(bot.metrics.snapshot(
         <a href="../docs/">Docs</a>
         <a href="../examples/">Examples</a>
         <a href="../modules/">Modules</a>
-        <a href="https://github.com/TernuxPJ/Rubixo/tree/main/demobot" target="_blank" rel="noopener">Demo Bots</a>
+        <a href="https://github.com/TernuxPJ/Rubixo/tree/main/demos" target="_blank" rel="noopener">Demos</a>
         <a href="https://github.com/TernuxPJ/Rubixo" target="_blank" rel="noopener">GitHub</a>
       </div>
       <div>Built by Muvixo · LGPLv3 License</div>
